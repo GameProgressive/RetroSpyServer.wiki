@@ -1,7 +1,5 @@
 This page will help you setting up a RetroSpy Server.
 
-First, make sure you have produces a working binary. If not sure, see [here](https://github.com/GameProgressive/RetroSpyServer/wiki/Compiling).
-
 Here's what we need to do in order to start a RetroSpy server:
 1. Compiling the server
 2. Configuring the Database
