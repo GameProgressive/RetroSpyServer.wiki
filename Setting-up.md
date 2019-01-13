@@ -47,7 +47,7 @@ A server configuration could look like this:
 </Server>`
 
 The name attribute contains the name of the Server.
-See ... for more information.
+See (Services)[https://github.com/GameProgressive/RetroSpyServer/wiki/Services] for more information regarding the supported services and thir XML name.
 
 | Option name | Description | Excepted value |
 | ----------- | ------------- | ------------ |
