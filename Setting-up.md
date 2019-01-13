@@ -56,9 +56,9 @@ See [Services](https://github.com/GameProgressive/RetroSpyServer/wiki/Services) 
 | Port | Sets a new port that will be binded by the server. |
 | MaxConnections | This node will set a limit to the max connections aviables. |
 
-**NOTE: ** The default limit for connections is 100.
+**NOTE**: The default limit for connections is 100.
 
-**NOTE2: ** There is no current way to disable the Max Connections property, setting the property to a value lesser than 1 would make the server inaccessible.
+**NOTE2*: There is no current way to disable the Max Connections property, setting the property to a value lesser than 1 would make the server inaccessible.
 
 ## Connecting the Game to the Server
 There are currently 3 methods to connect a game into the Server.
