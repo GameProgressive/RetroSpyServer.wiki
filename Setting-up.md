@@ -11,21 +11,12 @@ Here's what we need to do in order to start a RetroSpy server:
 ## Compiling the Server
 The server requires .NET Core SDK 2.0 or any greater version.
 
-### Windows
-Open RetroSpy.sln with Visual Studio 2017.
+**NOTE:** You can also open RetroSpy.sln with Visual Studio 2017 if you're under Windows
 
-### Linux
-You also need to install msbuild tool and a NuGet version > 2.0.
+Type `dotnet build` to perform a build and `dotnet run --project RetroSpyServer` to run the server.
 
-Some operative systems (like CentOS) fails to ship an updated NuGet, after you installed Mono (you can install it by installing the msbuild program) you can download NuGet.exe on the RetroSpyServer repository (It will be excluded as .exe are exlucded) by typing this command:
-`wget https://dist.nuget.org/win-x86-commandline/latest/nuget.exe`.
-
-1. Type `nuget restore` or `mono nuget.exe restore` if you manually downloaded nuget.
-2. Type `msbuild` to compile the project. If you want to build in Release mode, you have to type `msbuild /p:Configuration=Release`.
-
-The .NET Core library will be saved under RetroSpyServer/bin/<Configuration>/dotnetcoreapp2.0/.
-
-You can launch the application by typing `dotnet RetroSpyServer.dll`.
+You can pass any extra argument by using `-- argument`.
+Type `dotnet run --project RetroSpyServer -- --help` for the list of arguments.
 
 ## Configuring the Database
 **NOTE: If you are planning to use SQLite, skip to step 3.**
