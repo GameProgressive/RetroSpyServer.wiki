@@ -40,6 +40,7 @@ If you specify :memory: as database name in SQLite, a temporany database will be
 
 The Server group contains the configuration for each specified server.
 A server configuration could look like this:
+
 `<Server name="GPSP">
 <IP>192.xx.xx.xx</IP>
 <Port>8574</Port>
@@ -47,7 +48,7 @@ A server configuration could look like this:
 </Server>`
 
 The name attribute contains the name of the Server.
-See (Services)[https://github.com/GameProgressive/RetroSpyServer/wiki/Services] for more information regarding the supported services and thir XML name.
+See [Services](https://github.com/GameProgressive/RetroSpyServer/wiki/Services) for more information regarding the supported services and thir XML name.
 
 | Option name | Description | Excepted value |
 | ----------- | ------------- | ------------ |
@@ -56,6 +57,7 @@ See (Services)[https://github.com/GameProgressive/RetroSpyServer/wiki/Services] 
 | MaxConnections | This node will set a limit to the max connections aviables. |
 
 **NOTE: ** The default limit for connections is 100.
+
 **NOTE2: ** There is no current way to disable the Max Connections property, setting the property to a value lesser than 1 would make the server inaccessible.
 
 ## Connecting the Game to the Server
