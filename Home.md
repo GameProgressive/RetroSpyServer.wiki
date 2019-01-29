@@ -4,9 +4,9 @@ The server is written in C# with .NET Core 2.0 and Visual Studio 2017 (althought
 
 Instructions on setting up a Server are provided [here](https://github.com/GameProgressive/RetroSpyServer/wiki/Setting-Up).
 
-Head to the [Compatibility](https://github.com/GameProgressive/RetroSpyServer/wiki/Compatibility) page if you would like the know the currently tested games with the server.
+Head to the [Compatibility](https://github.com/GameProgressive/RetroSpyServer/wiki/Compatibility) page if you would like to know the currently tested games.
 
 If you have any suggestion or question you can:
-1. Content a repository owner/manteiner.
+1. Contact a repository owner/maintainer.
 2. Join the IRC channel #retrospy@freenode.net.
 3. Join the [Discord](https://discord.gg/Tv85Am4) server.

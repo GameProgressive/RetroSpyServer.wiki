@@ -2,14 +2,14 @@ This page will help you setting up a RetroSpy Server.
 
 Here's what we need to do in order to start a RetroSpy server:
 1. Compiling the server
-2. Configuring the Database
+2. Configuring the database
 3. Configuring the XML file
 4. Connecting the Game to the Server
 
 ## Compiling the Server
 The server requires .NET Core SDK 2.0 or any greater version.
 
-**NOTE:** You can also open RetroSpy.sln with Visual Studio 2017 if you're under Windows
+**NOTE:** You can also open RetroSpy.sln with Visual Studio 2017 if you're under Windows.
 
 Type `dotnet build` to perform a build and `dotnet run --project RetroSpyServer` to run the server.
 
@@ -33,18 +33,18 @@ Some options are not listed in the default XML configuration, you can simply add
 | ------------ | ---------- | ------------------ | --------------------------------- |
 | DefaultIP | The default IP if bind IP is specified for a specified server. | A string containing the IP | localhost |
 | LogLevel | Specify the level of logs to be displayed. | Debug, Information, Warning, Error, Fatal | Information |
-| DebugSocket | When this option is true and the LogLevel is Debug, it will logs all the data sended and received by the servers. | false |
+| DebugSocket | When this option is true and the LogLevel is Debug, it will logs all the data sent and received by the servers. | false |
 | DefaultMaxConnections | Sets a default connection limit if no limit is setted for a specific server. | An integer that is greater than 0 | | 100 |
 
-The Database group contains all the configuration regarding the Database connection.
+The Database group contains all the configuration regarding the database connection.
 
 The database type could be "mysql" or "sqlite". The default type when nothing is specified is SQLite.
 
 If the database type is mysql and the "Port" configuration is not specified, the Server will connect to the default MySQL port (3306).
 
-"Host", "Username", "Password" and "Port" wil lbe used only when using a MySQL database type. When the database type is MySQL, the "Name" configuration rapresents the Database name, in SQLite, it rapresents the file name to be saved (which means it needs the extension).
+"Host", "Username", "Password" and "Port" will be used only when using a MySQL database. When the database type is MySQL, the "Name" configuration represents the Database name, in SQLite, it represents the file name to be saved (which means it needs the extension).
 
-If you specify :memory: as database name in SQLite, a temporany database will be created on the memory, it will be destroyed when the server will shut down.
+If you specify :memory: as the database name in SQLite, a temporary database will be created on the memory, it will be destroyed when the server shut down.
 
 The Server group contains the configuration for each specified server.
 A server configuration could look like this:
@@ -62,7 +62,7 @@ See [Services](https://github.com/GameProgressive/RetroSpyServer/wiki/Services) 
 | ----------- | ------------- | ------------ |
 | IP | Sets the IP the server will bind | A string containing the IP. |
 | Port | Sets a new port that will be binded by the server. |
-| MaxConnections | This node will set a limit to the max connections aviables. |
+| MaxConnections | This node sets a limit for the maximum available connections. |
 
 **NOTE**: The default limit for connections is 100.
 
@@ -75,10 +75,10 @@ There are currently 3 methods to connect a game into the Server.
 2. [Patching the hosts file](https://github.com/GameProgressive/RetroSpyServer/wiki/Hosts-Patching)
 3. [Using a DNS Server](https://github.com/GameProgressive/RetroSpyServer/wiki/DNS-Server)
 
-Patching the game give the best performance, and it's the onliest method that could use TLS/Secure connections, but systems that can't load the hacked game won't be able to use it.
+Patching the game give the best performance, and it's the only method that could use TLS/Secure connections, but systems that can't load the hacked game won't be able to use it.
 
 
-Hosts file is the easiest to configure, and it's perfect for Development devices (since you will connect to yourself), but requires that all the devices to patch this file, and dosen't work on consoles. 
+The Hosts file is the easiest to configure, and is perfect for development devices (since you connect to yourself), but requires that all devices edit the file and it doesn't work on consoles. 
 
-DNS Server is the best configuration for device that cannot patch the game (like consoles). It needs that all the devices sets the primary DNS server to the server you're creating.
+DNS Server is the best configuration for devices that cannot patch the game (like consoles). It needs that all the devices sets the primary DNS server to the server you're creating.
 

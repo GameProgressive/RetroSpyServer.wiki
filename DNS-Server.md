@@ -15,7 +15,7 @@ Edit your /etc/dnsmasq.conf and add this line:
 
 `server=/*.gamespy.com/<The IP where the server is binded>`
 
-**NOTE:** If you want other people to connect your DNS Server make sure you run properly configure your firewall and allow binding to all the interface or your public IP.
+**NOTE:** If you want other people to connect your DNS Server make sure you properly configure your firewall and allow binding to all the interface or your public IP.
 
 ## DNSAgent
 Go to your DNSAgent installation dir (mine is C:\Program Files (x86)\DNSAgent) and edit rules.cfg file and paste this rule after `[` and before `]`:
