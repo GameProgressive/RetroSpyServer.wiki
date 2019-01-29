@@ -14,12 +14,7 @@ Add the following content inside:
 
 `
 gpcm.gamespy.com <Your IP>
-`
-`
 gpsp.gamespy.com <Your IP>
-`
-`
-...
 `
 
 **NOTE:** The page is updating.
