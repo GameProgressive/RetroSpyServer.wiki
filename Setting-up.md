@@ -7,7 +7,7 @@ Here's what we need to do in order to start a RetroSpy server:
 4. Connecting the Game to the Server
 
 ## Compiling the Server
-The server requires .NET Core SDK 2.0 or any greater version.
+The server requires .NET Core SDK 2.2 or any greater version.
 
 **NOTE:** You can also open RetroSpy.sln with Visual Studio 2017 if you're under Windows.
 
