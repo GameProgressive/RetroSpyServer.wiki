@@ -7,9 +7,7 @@ Here's what we need to do in order to start a RetroSpy server:
 4. Connecting the Game to the Server
 
 ## Compiling the Server
-The server requires .NET Core SDK 2.2 or any greater version.
-
-**NOTE:** You can also open RetroSpy.sln with Visual Studio 2017 if you're under Windows.
+The server requires .NET Core SDK 3.1 or any greater version.
 
 Type `dotnet build` to perform a build and `dotnet run --project RetroSpyServer` to run the server.
 
@@ -17,7 +15,7 @@ You can pass any extra argument by using `-- argument`.
 Type `dotnet run --project RetroSpyServer -- --help` for the list of arguments.
 
 ## Configuring the Database
-**NOTE: If you are planning to use SQLite, skip to step 3.**
+**NOTE: the server only works with .**
 MySQL or MariaDB database requires an user that is able to access it and a database. 
 Sqlite does not require any configuration, the database will be created at startup.
 
