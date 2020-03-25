@@ -9,4 +9,4 @@ Head to the [Compatibility](https://github.com/GameProgressive/RetroSpyServer/wi
 
 If you have any suggestion or question you can:
 1. Contact a repository owner/maintainer.
-2. Join our [Discord](https://discord.gg/Tv85Am4) server or the IRC channel #retrospy@freenode.net.
+2. Join our [Discord](https://discord.gg/Tv85Am4) server.
