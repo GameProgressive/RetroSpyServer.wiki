@@ -18,7 +18,7 @@ You can run any server by typing `dotnet run --project <server name>` to run the
 MySQL or MariaDB database requires an user that is able to access it and a database. 
 Sqlite does not require any configuration, the database will be created at startup.
 
-Drop [this](https://github.com/GameProgressive/RetroSpyServer/blob/master/Common%20files/RetroSpy.sql) SQL file into your database and configure a new user that the server will use to login.
+Drop [this](https://github.com/GameProgressive/RetroSpyServer/blob/master/CommonFiles/DatabaseCreationScript/RetroSpyMysql.sql) SQL file into your database and configure a new user that the server will use to login.
 
 ## Configuring the Database
 The servers will ask for a configuration, the example configuration file is provided [here](https://github.com/GameProgressive/RetroSpyServer/blob/master/Common%20files/RetroSpyServer.xml)
