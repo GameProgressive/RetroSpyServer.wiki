@@ -1,5 +1,5 @@
 ## Connecting the Game to the Server
-**NOTE:** The official server IP is 51.38.99.138 for DNS or Hosts method, while rspy.cc is for patching the game.
+**NOTE:** The official server IP is 51.38.99.138 (currently offline) for DNS or Hosts method, while rspy.cc is for patching the game.
 
 There are currently 3 methods to connect a game into the Server.
 
