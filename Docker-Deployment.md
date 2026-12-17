@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=1dde61b2c68ecf101bd9a83dbfccb5a880eebc14ab16b08c775e89fd1847b81f -->
+<!-- UniSpy Wiki sync sha256=de610718a6419a441bfffcd4a3fef192a3eaf1237cf23da2162df84f29920192 -->
 # UniSpy containers
 
 For a fresh source checkout run `python3 docker/configure.py` once from the repository root. It generates private `common/config/backend.json`, `common/credentials/` and `docker/compose/.env` files. For existing volumes, migrate credentials from the previous deployment instead. The template is `common/backend.example.json`.
@@ -22,7 +22,6 @@ docker compose --profile '*' down
 ```sh
 docker compose -f env.yml up -d --wait
 docker compose -f backend.yml up -d --build --wait
-docker compose -f dnsmasq.yml up -d
 ```
 
 These files share the project and network named `unispy`. Compose may
@@ -41,7 +40,6 @@ PostgreSQL. Readiness uses POST /health/ready and checks PostgreSQL.
 | publishers | All ten services from the previous two rows |
 | ea, sce, dwc | One container per protocol within each platform file |
 | matchbot | MatchBot with GameSpy Chat |
-| dnsmasq | Local DNS |
 | relay | QUIC server frontend, GameSpy QR and NATNEG |
 | relay-player | Local player adapter on a separate Linux host |
 
@@ -99,6 +97,31 @@ while preserving existing database credentials. The migration service installs
 the temporary tables and moves the chat tables automatically. Short-lived
 login tickets from the old cache expire at cutover. Allow the partner replay
 window to drain before reopening traffic.
+
+## Optional standalone DNS
+
+Direct mode, the QUIC player, the relay server and the backend leave DNS
+to the user. No Compose service starts DNS or mounts its configuration.
+To run DNS on the player's machine, edit `common/dns/dns.json` and run
+this command from the repository root in a separate terminal.
+
+```sh
+PYTHONPATH=src python -m frontends.dns.applications.server_launcher
+```
+
+The `enabled` flag controls only this standalone launcher. Stop it with Ctrl+C.
+DNS defaults to IPv4 loopback on UDP and TCP port 53. Binding 53 may require
+permission. Starting DNS does not change system DNS. Prefer routing just the
+listed suffixes to the listener. If using it as the system resolver, other
+requests go to the configured upstream servers. Restore the previous DNS
+settings before stopping the DNS service.
+
+Each entry matches the domain itself and all subdomains, independent of case.
+All groups apply together. Remove unused groups, especially shared web hosts
+such as www.team17.com. Matching A queries return target_address. Matching
+AAAA queries receive no records. DNS changes addresses only, so the game's
+destination port must also be served locally. The QUIC player handles NATNEG
+and optional QR traffic, not every game service.
 
 ---
 

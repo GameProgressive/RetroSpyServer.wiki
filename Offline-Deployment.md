@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=f59455c30681ce0f4ec334da8cc9ae8ba790d3a112685b4e02acfefadab3a86b -->
+<!-- UniSpy Wiki sync sha256=b84dc48022e53a01247ff158c5e375e1cb3b8746d943fa2bdff2ec5698d02aab -->
 # UniSpy VERSION · Linux amd64
 
 Frontend TLS uses a shared compatibility certificate embedded in the image.
@@ -18,8 +18,7 @@ docker compose up -d --no-build --pull never --wait
 docker compose up -d --no-build --pull never gamespy-psp
 ```
 
-The infrastructure archive contains PostgreSQL 14. The optional
-dnsmasq profile requires a separately supplied dockurr/dnsmasq image.
+The infrastructure archive contains PostgreSQL 14. Local DNS settings live in common/dns/dns.json.
 Keep common/config/ and docker/compose/.env private and preserve both
 when upgrading. Do not regenerate passwords for existing volumes.
 The default stack starts the backend and PostgreSQL. The last command adds
