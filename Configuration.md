@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=218b423c034f1bc5bdd53815b6dc8ad0acfa8546d804311167220392da24b09a -->
+<!-- UniSpy Wiki sync sha256=c8ae5d4488f053656e7286e5964cd6f73a6591bd0044ba1e4b982e6e83748cc3 -->
 # UniSpy configuration
 
 Run `python3 docker/configure.py` from a fresh checkout. Offline packages use `python3 configure.py`. For existing deployments, back up the old files, stop the services and add `--upgrade` before recreating containers. Keep the database password in sync with `docker/compose/.env`.
@@ -223,6 +223,51 @@ transport keys separate. The self-signed certificate expires on 2050-01-01.
 | `UNISPY_WIICONNECT24_INTERNAL_TOKEN` | `CONFIG.nintendo_wifi_connection.wii_connect_24.internal_token` |
 | `UNISPY_WIICONNECT24_MAIL_INTERVAL_MINUTES` | `CONFIG.nintendo_wifi_connection.wii_connect_24.mail_interval_minutes` |
 | `UNISPY_WIICONNECT24_MAX_REQUESTS_PER_SEC_PER_IP` | `CONFIG.nintendo_wifi_connection.wii_connect_24.max_requests_per_sec_per_ip` |
+
+## Protocol recorder
+
+To diagnose a game session, edit the existing [frontend.json](https://github.com/GameProgressive/UniSpyServer/blob/develop/common/config/frontend.json)
+on the player's machine. Keep the backend section and add or update this field,
+then restart the frontend.
+
+```json
+{
+  "protocol_recorder": {
+    "enabled": true,
+    "services": ["PresenceConnectionManager", "PresenceSearchPlayer"],
+    "directory": "~/.unispy/traces",
+    "max_bytes": 10485760,
+    "backups": 3
+  }
+}
+```
+
+Recording defaults to off. An empty service list selects all instrumented
+listeners. Use exact server names. Reproduce the issue, set enabled to false
+and restart. In a container, mount a writable private directory at the configured
+path to retain output. The recorder writes protocol-PID.jsonl on demand, with
+three rotated files per process by default. Delete old process files when done.
+
+Read one JSON object per application frame or separate send. Group by
+connection_id and sort by UTC time to follow a session. Each request_id
+identifies a local trace, including nested commands. Event ms values are offsets
+from the start of that trace. For a failed login, look for LoginHandler, the
+backend HTTP status, exception type, stack locations and the sent err field.
+A backend status of 450 indicates a protocol exception. Check whether the game
+received the expected protocol error code. A sent event confirms a successful
+local write, not receipt by the game.
+
+PCM and PSP show ordered recognized fields, numeric diagnostics and the final
+marker. Other values are masked. Opaque binary, encrypted data and HTTP bodies
+are summarized by size. Model field names and selected numeric values are
+recorded without raw JSON, credentials, headers, exception messages or stack
+locals. Review traces before sharing. They are diagnostic summaries and cannot
+replay login packets. Traces are capped at 64 events and the configured file
+size. A truncated flag indicates omitted events.
+
+Coverage follows the shared ClientBase dispatch, command and send paths.
+Decoding before dispatch, direct socket writes, QUIC tunnel traffic, DNS and
+TLS handshakes may bypass these hooks. Use transport logs for those cases.
 
 ---
 
