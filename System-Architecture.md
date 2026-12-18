@@ -1,11 +1,11 @@
-<!-- UniSpy Wiki sync sha256=5fb254258f0ec67a21a8a5b349ef9009526b1f040113130d337ea8e13e9a221f -->
+<!-- UniSpy Wiki sync sha256=dfb6af015bd19db4fb4fce3cd4ab27c221179a28db86ce90cd081f86a24ce244 -->
 ## 1. Design principles
 
 | Status | Scope |
 | --- | --- |
 | **Implemented** | Native game listeners, shared contracts, HTTP commands, WebSocket events, database transactions shared listener TLS, duplicate UUID rejection and optional relay paths. |
 | **In progress** | Device-side frontend deployment. |
-| **Planned** | UniSpyNet account login, backend-issued JWTs, HTTPS and WSS with backend identity verification. |
+| **Implemented** | Optional UniSpyNet frontend JWTs, HTTPS and WSS with backend identity verification. |
 
 Keep the game adapter small. Treat software on a player's device as user-controlled. The backend must validate each operation against authoritative state. Routing identifiers and embedded game compatibility keys provide no proof of account ownership.
 

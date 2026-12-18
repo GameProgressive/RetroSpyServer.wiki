@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=ea24db2e1c2f83e3c831e18fe8f9519088996d8784feb9d4effbdc449610297d -->
+<!-- UniSpy Wiki sync sha256=0ffdb872f44bfd4761f01cc827ccfdc211ab4817776ab62471dd9de3dd91d08a -->
 ## 6. Shared core and contracts
 
 A shared type defines what crosses the REST boundary. The frontend adds parsing behavior. The backend validates the JSON payload against the shared type. The same arrangement applies to typed results and protocol errors.
@@ -19,7 +19,7 @@ Deploy the backend, frontends, service discovery clients and probes together.
 Standard internal command routes accept POST envelopes with two top-level keys.
 The frontend populates `info` with the listener UUID and socket peer. Service
 tasks use the listener address and port. Business fields go inside `data`.
-WebSocket connections carry real-time events. There is no general frontend JWT yet. Individual services may require their own credentials.
+WebSocket connections carry real-time events. In UniSpyNet mode each connection requires a frontend JWT and an active listener lease. Individual services may require their own credentials.
 
 ```sh
 curl -fsS http://127.0.0.1:8080/services -H 'Content-Type: application/json' \

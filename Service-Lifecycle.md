@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=1c6e13b26c1f4ace33470a5356a041c06875fdb409e66e5d79506b67bdd7695d -->
+<!-- UniSpy Wiki sync sha256=de44c70af1831e8a4e2a127048a5127c3c22632e90d24325a988a5321588c076 -->
 ## 10. Service lifecycle
 
 The [launcher](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/frontends/library/abstractions/server_launcher.py) prepares bound sockets before starting the serving loops. The [registry](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/services/register.py) uses a PostgreSQL transaction lock to serialize competing claims for a UUID, including the first registration when no row exists.
@@ -6,7 +6,7 @@ The [launcher](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/
 ServiceBase uses the configured server_id unchanged for registration,
 heartbeat, shutdown, protocol requests and routed WebSockets. Assign each
 concurrently running listener a distinct UUID, including copies on different
-devices. The random instance UUID identifies the lease owner only.
+devices. Local mode uses a per-listener launch UUID. In UniSpyNet mode all listeners started in a single process share a signed instance UUID. The registry derives a private lease owner UUID from the registered frontend, instance, account and session so that another user cannot claim ownership by copying an instance ID.
 
 ```mermaid
 flowchart TD
@@ -28,11 +28,11 @@ flowchart TD
 | Identifier | Source | Scope |
 | --- | --- | --- |
 | `server_id` | Listener configuration | Stable registration and routing address |
-| `instance` | UUID generated when constructing a service | Lease owner for renewals and shutdown |
+| `instance` | Per-service in local mode or per-process in UniSpyNet mode | Lease owner for renewals and shutdown |
 | Connection ID | Frontend gateway | Live socket in its routing group |
 | User ID / profile ID | Backend account records | Account and game identity |
 
-A duplicate online UUID returns HTTP 409 even across protocol and service names. A startup conflict unwinds the group and unregisters its successful claims. A transient backend failure can leave listeners serving while registration retries. A rejected heartbeat does not automatically replace an owner.
+A duplicate online UUID returns HTTP 409 even across protocol and service names. A startup conflict unwinds the group and unregisters its successful claims. Local mode retries a transient registration failure. An authenticated startup fails if it cannot register every selected listener. A rejected heartbeat does not automatically replace an owner.
 
 The registry reports a lease offline after 90 seconds without renewal. Explicit shutdown releases it immediately. Once another instance claims the UUID, the old instance cannot renew or revoke the new lease. Historical rows remain available for discovery.
 

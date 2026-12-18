@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=64f921afd6fb5091b4d625ac116488739dbe8a81582b69b5e32b75aeade3ccc4 -->
+<!-- UniSpy Wiki sync sha256=84cdcf8a48b6fd165ab01400480cec3760ac6823c6463c63c107d0fa7093cbaa -->
 ## 15. Authentication architecture
 
 ### Current game authentication
@@ -23,31 +23,38 @@ sequenceDiagram
     end
 ```
 
-[Partner authentication](https://github.com/GameProgressive/UniSpyServer/wiki/Partner-Authentication) handles trusted issuers and scoped grants. Game credentials, relay keys, provider signatures and service UUIDs are separate from the future UniSpyNet login.
+[Partner authentication](https://github.com/GameProgressive/UniSpyServer/wiki/Partner-Authentication) handles trusted issuers and scoped grants. Game credentials, relay keys, provider signatures and service UUIDs are separate from UniSpyNet login.
 
-### Planned UniSpyNet login
+### UniSpyNet login
 
-**Planned only.** The frontend will load a public certificate or CA file at startup, verify the backend's identity, then log in with an account registered on UniSpyNet. The backend will issue and validate the JWT. The diagram leaves the account lookup implementation open.
+See [authentication settings](https://github.com/GameProgressive/UniSpyServer/wiki/Configuration#authenticated-frontend-transport). The backend verifies the frontend JWT against the configured issuer and checks the game account against its subject.
 
 ```mermaid
 sequenceDiagram
+    participant C as UniSpyClient
+    participant N as UniSpyNet
     participant F as Frontend
     participant B as Backend
-    F->>F: Load trusted certificate file
-    F->>B: Establish HTTPS
-    F->>F: Verify certificate and hostname
-    alt Verification fails
-        F->>F: Stop before sending credentials
-    else Verified backend
-        F->>B: Log in with UniSpyNet account
-        B->>B: Validate account
-        alt Login accepted
-            B-->>F: Issue JWT
-            F->>B: Authenticated HTTPS commands and WSS connection
-        else Login denied
-            B-->>F: Reject login
-        end
+    C->>N: Authenticate account
+    N-->>C: Account session
+    opt First launch for this issuer and account
+        C->>N: Register frontend
+        N-->>C: Persistent frontend UUID
     end
+    C->>N: Request token for frontend UUID and launch UUID
+    N-->>C: Signed frontend JWT
+    C->>F: Pass JWT and UUID through stdin
+    F->>B: Register over verified HTTPS
+    B->>N: Fetch public signing keys on cache miss
+    B->>B: Verify grant and claim listener lease
+    F->>B: Send commands and open WSS subscriptions
+    loop Before expiry
+        C->>N: Renew grant for same instance
+        C->>F: Replace token through stdin
+        F->>B: Reconnect WSS and renew lease
+    end
+    C->>F: Close stdin on stop
+    F->>B: Unregister each listener
 ```
 
 ---

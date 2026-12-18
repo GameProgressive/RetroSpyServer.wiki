@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=ce13c5fec9015bd34b360be800331e430a53eb71a0ab7c2f20d4eb8236706774 -->
+<!-- UniSpy Wiki sync sha256=38fb5a0057a9574be605a67a961d2eca792c61f07a9a022b98ba7063dcf6345a -->
 ## 16. Deployment architecture
 
 **Current deployment options.** Compose can group protocol containers on a server. The optional QUIC player adapter runs on the user's device. A developer can also run frontend modules locally. The [Compose guide](https://github.com/GameProgressive/UniSpyServer/wiki/Protocol-Deployment) describes profiles and port ownership.
@@ -18,7 +18,7 @@ flowchart TD
     A <-->|QUIC| R
 ```
 
-**Target deployment.** Run the protocol adapter beside the game. The transport upgrade and UniSpyNet login remain future work.
+**Authenticated desktop deployment.** Run the protocol adapter beside the game.
 
 ```mermaid
 flowchart TD
@@ -29,10 +29,10 @@ flowchart TD
     subgraph Server["Managed services"]
         B["Backend"] --> P[("PostgreSQL")]
     end
-    F <-->|Planned HTTPS and WSS| B
+    F <-->|HTTPS and WSS| B
 ```
 
-Private REST endpoints and WS currently carry sensitive business data over plaintext connections. Keep them on a trusted network. Exclude request and response bodies from logs. Do not send UniSpyNet credentials or JWTs over those connections. The target diagram changes neither [listener defaults](https://github.com/GameProgressive/UniSpyServer/tree/develop/common/config) nor current routing.
+Local REST and WS carry sensitive data over plaintext connections. Keep them on a trusted network. Exclude request and response bodies from logs. Do not send UniSpyNet credentials or JWTs over those connections. Authenticated mode changes neither [listener defaults](https://github.com/GameProgressive/UniSpyServer/tree/develop/common/config) nor current routing.
 
 ---
 

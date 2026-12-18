@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=832f2fc212f47b8bdd33ed3fe66788bf8607a625681748f8f21989552927f9d2 -->
+<!-- UniSpy Wiki sync sha256=a8bd3de0bda23bf5f2ce9dc5faff4146c2f5b0f05c76b7c6e6009c995765e697 -->
 # UniSpyServer architecture
 
 A game speaks its original protocol to a frontend. The frontend translates packets into typed commands, the backend applies business rules, and PostgreSQL stores shared state. A game can keep its original wire format even when several platforms share the same backend service.
@@ -17,7 +17,7 @@ A game speaks its original protocol to a frontend. The frontend translates packe
 | --- | --- |
 | **Implemented** | Native game listeners, shared contracts, HTTP commands, WebSocket events, database transactions shared listener TLS, duplicate UUID rejection and optional relay paths. |
 | **In progress** | Device-side frontend deployment. |
-| **Planned** | UniSpyNet account login, backend-issued JWTs, HTTPS and WSS with backend identity verification. |
+| **Implemented** | Optional UniSpyNet frontend JWTs, HTTPS and WSS with backend identity verification. |
 
 Keep the game adapter small. Treat software on a player's device as user-controlled. The backend must validate each operation against authoritative state. Routing identifiers and embedded game compatibility keys provide no proof of account ownership.
 
@@ -180,7 +180,7 @@ Deploy the backend, frontends, service discovery clients and probes together.
 Standard internal command routes accept POST envelopes with two top-level keys.
 The frontend populates `info` with the listener UUID and socket peer. Service
 tasks use the listener address and port. Business fields go inside `data`.
-WebSocket connections carry real-time events. There is no general frontend JWT yet. Individual services may require their own credentials.
+WebSocket connections carry real-time events. In UniSpyNet mode each connection requires a frontend JWT and an active listener lease. Individual services may require their own credentials.
 
 ```sh
 curl -fsS http://127.0.0.1:8080/services -H 'Content-Type: application/json' \
@@ -276,7 +276,7 @@ The [launcher](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/
 ServiceBase uses the configured server_id unchanged for registration,
 heartbeat, shutdown, protocol requests and routed WebSockets. Assign each
 concurrently running listener a distinct UUID, including copies on different
-devices. The random instance UUID identifies the lease owner only.
+devices. Local mode uses a per-listener launch UUID. In UniSpyNet mode all listeners started in a single process share a signed instance UUID. The registry derives a private lease owner UUID from the registered frontend, instance, account and session so that another user cannot claim ownership by copying an instance ID.
 
 ```mermaid
 flowchart TD
@@ -298,11 +298,11 @@ flowchart TD
 | Identifier | Source | Scope |
 | --- | --- | --- |
 | `server_id` | Listener configuration | Stable registration and routing address |
-| `instance` | UUID generated when constructing a service | Lease owner for renewals and shutdown |
+| `instance` | Per-service in local mode or per-process in UniSpyNet mode | Lease owner for renewals and shutdown |
 | Connection ID | Frontend gateway | Live socket in its routing group |
 | User ID / profile ID | Backend account records | Account and game identity |
 
-A duplicate online UUID returns HTTP 409 even across protocol and service names. A startup conflict unwinds the group and unregisters its successful claims. A transient backend failure can leave listeners serving while registration retries. A rejected heartbeat does not automatically replace an owner.
+A duplicate online UUID returns HTTP 409 even across protocol and service names. A startup conflict unwinds the group and unregisters its successful claims. Local mode retries a transient registration failure. An authenticated startup fails if it cannot register every selected listener. A rejected heartbeat does not automatically replace an owner.
 
 The registry reports a lease offline after 90 seconds without renewal. Explicit shutdown releases it immediately. Once another instance claims the UUID, the old instance cannot renew or revoke the new lease. Historical rows remain available for discovery.
 
@@ -469,31 +469,38 @@ sequenceDiagram
     end
 ```
 
-[Partner authentication](https://github.com/GameProgressive/UniSpyServer/wiki/Partner-Authentication) handles trusted issuers and scoped grants. Game credentials, relay keys, provider signatures and service UUIDs are separate from the future UniSpyNet login.
+[Partner authentication](https://github.com/GameProgressive/UniSpyServer/wiki/Partner-Authentication) handles trusted issuers and scoped grants. Game credentials, relay keys, provider signatures and service UUIDs are separate from UniSpyNet login.
 
-### Planned UniSpyNet login
+### UniSpyNet login
 
-**Planned only.** The frontend will load a public certificate or CA file at startup, verify the backend's identity, then log in with an account registered on UniSpyNet. The backend will issue and validate the JWT. The diagram leaves the account lookup implementation open.
+See [authentication settings](https://github.com/GameProgressive/UniSpyServer/wiki/Configuration#authenticated-frontend-transport). The backend verifies the frontend JWT against the configured issuer and checks the game account against its subject.
 
 ```mermaid
 sequenceDiagram
+    participant C as UniSpyClient
+    participant N as UniSpyNet
     participant F as Frontend
     participant B as Backend
-    F->>F: Load trusted certificate file
-    F->>B: Establish HTTPS
-    F->>F: Verify certificate and hostname
-    alt Verification fails
-        F->>F: Stop before sending credentials
-    else Verified backend
-        F->>B: Log in with UniSpyNet account
-        B->>B: Validate account
-        alt Login accepted
-            B-->>F: Issue JWT
-            F->>B: Authenticated HTTPS commands and WSS connection
-        else Login denied
-            B-->>F: Reject login
-        end
+    C->>N: Authenticate account
+    N-->>C: Account session
+    opt First launch for this issuer and account
+        C->>N: Register frontend
+        N-->>C: Persistent frontend UUID
     end
+    C->>N: Request token for frontend UUID and launch UUID
+    N-->>C: Signed frontend JWT
+    C->>F: Pass JWT and UUID through stdin
+    F->>B: Register over verified HTTPS
+    B->>N: Fetch public signing keys on cache miss
+    B->>B: Verify grant and claim listener lease
+    F->>B: Send commands and open WSS subscriptions
+    loop Before expiry
+        C->>N: Renew grant for same instance
+        C->>F: Replace token through stdin
+        F->>B: Reconnect WSS and renew lease
+    end
+    C->>F: Close stdin on stop
+    F->>B: Unregister each listener
 ```
 
 ## 16. Deployment architecture
@@ -515,7 +522,7 @@ flowchart TD
     A <-->|QUIC| R
 ```
 
-**Target deployment.** Run the protocol adapter beside the game. The transport upgrade and UniSpyNet login remain future work.
+**Authenticated desktop deployment.** Run the protocol adapter beside the game.
 
 ```mermaid
 flowchart TD
@@ -526,10 +533,10 @@ flowchart TD
     subgraph Server["Managed services"]
         B["Backend"] --> P[("PostgreSQL")]
     end
-    F <-->|Planned HTTPS and WSS| B
+    F <-->|HTTPS and WSS| B
 ```
 
-Private REST endpoints and WS currently carry sensitive business data over plaintext connections. Keep them on a trusted network. Exclude request and response bodies from logs. Do not send UniSpyNet credentials or JWTs over those connections. The target diagram changes neither [listener defaults](https://github.com/GameProgressive/UniSpyServer/tree/develop/common/config) nor current routing.
+Local REST and WS carry sensitive data over plaintext connections. Keep them on a trusted network. Exclude request and response bodies from logs. Do not send UniSpyNet credentials or JWTs over those connections. Authenticated mode changes neither [listener defaults](https://github.com/GameProgressive/UniSpyServer/tree/develop/common/config) nor current routing.
 
 ## 17. Adding a protocol
 
