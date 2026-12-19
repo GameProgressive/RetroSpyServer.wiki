@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=de610718a6419a441bfffcd4a3fef192a3eaf1237cf23da2162df84f29920192 -->
+<!-- UniSpy Wiki sync sha256=2f6e5c619df2f78ccc9151bd1a9f19aef66a637d21134fb4823a6e94ed896f8c -->
 # UniSpy containers
 
 For a fresh source checkout run `python3 docker/configure.py` once from the repository root. It generates private `common/config/backend.json`, `common/credentials/` and `docker/compose/.env` files. For existing volumes, migrate credentials from the previous deployment instead. The template is `common/backend.example.json`.
@@ -40,6 +40,9 @@ PostgreSQL. Readiness uses POST /health/ready and checks PostgreSQL.
 | publishers | All ten services from the previous two rows |
 | ea, sce, dwc | One container per protocol within each platform file |
 | matchbot | MatchBot with GameSpy Chat |
+| quic | [Shared QUIC v2 relay](https://github.com/GameProgressive/UniSpyServer/wiki/Shared-QUIC) |
+| quic-player | Local v2 UDP adapter on a separate Linux host |
+| urs | [UniSpy Relay Server](https://github.com/GameProgressive/UniSpyServer/wiki/UDP-Relay) for shared UDP sessions |
 | relay | QUIC server frontend, GameSpy QR and NATNEG |
 | relay-player | Local player adapter on a separate Linux host |
 

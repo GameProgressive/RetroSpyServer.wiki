@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=e598ce582e506a6d1f262e49c7d78eaf1a4182595d557002669af4f2bde90dea -->
+<!-- UniSpy Wiki sync sha256=46e8c04641dcb4883772be54c0634e04ec1b17ce9770bc85eab3a9172051c9d6 -->
 **[UniSpyServer](https://github.com/GameProgressive/UniSpyServer/wiki)**
 
 **Start here**
@@ -40,6 +40,7 @@
 - [Supported Protocols](https://github.com/GameProgressive/UniSpyServer/wiki/Supported-Protocols)
 - [GameSpy Services](https://github.com/GameProgressive/UniSpyServer/wiki/GameSpy-Services)
 - [QUIC Relay](https://github.com/GameProgressive/UniSpyServer/wiki/QUIC-Relay)
+- [Shared QUIC](https://github.com/GameProgressive/UniSpyServer/wiki/Shared-QUIC)
 - [Listener TLS](https://github.com/GameProgressive/UniSpyServer/wiki/Listener-TLS)
 - [Partner Authentication](https://github.com/GameProgressive/UniSpyServer/wiki/Partner-Authentication)
 
