@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=c5a6759fc1e4e9da43f59a8747a6638b9630f87809c66a240efb0d85cb049f5a -->
+<!-- UniSpy Wiki sync sha256=7a451cd5fb6421a7fbf68dba576d4251a7c9875478f9b20386954d99818309f4 -->
 # UniSpy configuration
 
 Run `python3 docker/configure.py` from a fresh checkout. Offline packages use `python3 configure.py`. For existing deployments, back up the old files, stop the services and add `--upgrade` before recreating containers. Keep the database password in sync with `docker/compose/.env`.
@@ -257,6 +257,14 @@ Upgrade both applications together. The backend calls `POST /api/v1/auth/game` w
 
 Use the registered email or username@unispy.invalid for GameSpy registration. EA FESL provisions a persona on first successful login. Enter the six-digit code as the game password. Each successful verification consumes one code. Wait for the next code after registration. Failed remote verification never falls back to local passwords. Legacy password-only operations such as direct chat and Web password lookup reject local credentials in this mode. They do not consume another code. Other game protocols retain their own authentication.
 
+For GameSpy challenge-only login in UniSpyNet mode, provision the current
+six-digit code on the player device in the `unispynet` section of
+`common/credentials/player/protocols.json`, keyed by the exact GameSpy login
+identifier. Use a string to preserve leading zeroes. Refresh it after use
+or expiry. The device checks the game response locally before sending the
+code to the existing platform verification endpoint. Never commit this file.
+Standalone login continues to use the local player credentials.
+
 ## Authenticated frontend transport
 
 Keep both ends in `local` mode for a standalone deployment. Missing mode fields default to local. HTTP and WS use the configured address with no account or token exchange. Only use local mode on a trusted network.
@@ -281,6 +289,104 @@ For the authenticated desktop deployment:
 Update UniSpyNet with migration 007_frontends.sql and upgrade UniSpyClient before starting authenticated services. Tokens missing frontend_id are rejected. The client registers once per issuer and account, saves the returned frontend_id and reuses it on subsequent launches. Disabling or removing a device blocks renewal. Offline grants remain usable until expiry. The client creates one launch UUID and requests a 15-minute grant. Each line on the private stdin pipe contains the same instance_id and a new access_token. Account and refresh credentials stay in UniSpyClient. The desktop client schedules renewal 90 seconds before expiry and closes the pipe on failure or logout. The frontend unregisters on EOF. Do not provide tokens in shell arguments, configuration, query strings or logs.
 
 Each HTTPS request and WSS handshake requires a frontend bearer grant. When a protocol already uses Authorization, the frontend grant uses X-UniSpy-Frontend. The backend checks issuer, audience `unispy-backend`, scopes `frontend:register frontend:access`, instance and session-bound lease ownership. WebSockets reconnect after rotation, expire with the grant and recheck leases every 30 seconds. Offline JWT validation can continue to accept a revoked session until token expiry. Game account verification additionally requires the same UniSpyNet user as the token subject. Legacy game TLS and GameSpy Web Auth certificates are independent.
+
+## Upgrading the protocol adapters
+
+Deploy the frontend and backend from the same revision. The internal request
+and response fields changed. Drain active game sessions first and let pending
+Nintendo challenges expire. Existing database password formats are unchanged.
+
+* For a password-protected account or resource, the device creates a random
+  grant and encrypts a copy using a fresh salt, PBKDF2-SHA256 and AES-GCM.
+  The backend stores the grant and the encrypted copy. On login the device
+  requests only the encrypted copy and unlocks it locally. The backend checks
+  ownership of the grant in the final transaction. Keep grants private.
+  This applies to local logins. Existing UniSpyNet redemption stays separate.
+* Initialize a fresh database with the matching schemas. Previous password
+  records cannot be used directly. Recreate local accounts or prepare them
+  again from their original inputs. Keep the original database backed up.
+* Pending Nintendo game proofs, DNAS echo mappings and local partner
+  challenges live in frontend memory. Use the same running frontend for the
+  exchange. Restart the handshake after a restart or cache eviction.
+* GameSpy Chat, Server Browser V2, Game Status and SAKE use the bundled
+  catalog in `src/frontends/gamespy/library/title_keys.py`. Add custom game
+  IDs and names there before deploying. An entry in the database alone
+  cannot supply a frontend compatibility key.
+* Configure Nintendo GameStats2 titles on the frontend as described in
+  [the ranking guide](https://github.com/GameProgressive/UniSpyServer/wiki/Nintendo-GameStats2). Configure the existing Pokémon
+  GTS and Plaza compatibility keys there as well.
+* DNAS signing and sealed title registration require the existing DNAS
+  material and seed on an operator-controlled frontend. ChatClub uses the
+  existing room key on that frontend. Do not copy operator credentials to
+  player installations or commit them. The backend retains administration
+  checks, title metadata, sealed blobs, ownership and session records.
+* The WAPP and WiiConnect24 listeners generate ETags and answer conditional
+  requests. Crysis 2 listeners supply logical file IDs. Direct internal API
+  clients must send the new fields or use the corresponding frontend.
+
+## Trusted offline Frontend
+
+Run the game listeners on the player's device. Only trusted frontends should
+reach the offline backend. Keep its internal APIs off public networks. The
+backend enforces account status, product eligibility, lease ownership, profile
+bindings and database transactions. The backend image contains no frontend code.
+
+The frontend reads `common/credentials/player/protocols.json` relative to the
+deployment root. The file is optional for protocols that do not need local
+credentials. Keep it private and exclude it from release images. Use a JSON
+object with one nested string map per service.
+
+| Map | Lookup key | Local value |
+| --- | --- | --- |
+| `gpcm` | SDK login name or nick and email joined by @ | GameSpy password MD5 hex |
+| `partner` | Partner token | Matching challenge |
+| `nwn` | Account name | NWN password MD5 hex |
+| `cdkey` | Lowercase MD5 of the exact product key | Local product key |
+| `web_cdkey` | Decimal profile ID | Local Web Auth product key |
+| `gamestats` | Decimal profile ID | Player statistics proof secret |
+
+Successful local registration and NAS partner handoff can populate the running
+frontend's memory. Separate processes do not share this cache. After restart,
+existing accounts need local credentials or a new handoff. Missing proof inputs
+cannot authorize a login or score. Use credentials supplied locally by their
+owner. Do not distribute database credentials. For Web Auth, configure the
+verification public key on the frontend. Retain the original WiiConnect24
+hash key on the player frontend for compatibility with existing accounts.
+
+### Offline conversion on the player device
+
+From the source root, run the commands below with restricted file permissions.
+Pass only prepared outputs to the corresponding import step.
+
+```sh
+umask 077
+export PYTHONPATH=src
+python -m frontends.verification.prepare fesl < accounts.json > accounts.prepared.json
+python -m frontends.verification.prepare medius < users.txt > users.prepared.txt
+python -m frontends.verification.prepare nwn < nwn.txt > nwn.prepared.txt
+python -m frontends.verification.prepare gamestats < players.json > players.prepared.json
+python -m frontends.verification.prepare atlas --connection "$CONNECTION_UUID" < report.bin > report.scj1
+python -m frontends.verification.prepare md5 < asset.bin > asset.md5
+```
+
+The FESL input is a JSON array with a password per account. The result replaces
+each password with a grant and encrypted copy. Medius and NWMaster accept
+one `name:password` per line. Supply comma-separated prepared NWMaster entries
+to the ACCOUNTS setting. For GameStats, supply a JSON object keyed by profile
+ID with the original statistics secret as its value. Only the prepared JSON
+goes to the backend.
+Point `mas.users_file` at the prepared file or use its comma-separated entries in
+`mas.users`. Use fresh records for the new storage format.
+
+Prepare legacy ATLAS reports on the frontend using the original binary report
+and connection ID. The converter emits a JSON object. Store its `snapshot`
+array in the JSONB column and its `report_digest` string in the text column
+of the same connection in one transaction. Keep a backup of the original
+data. The current schema requires both fields for submitted reports.
+
+Supply the frontend
+MD5 value in `gamespy.gcd_keys.key_hash` or `gamespy.arcade_service_files.md5`
+for new entries. Hash the exact bytes without a trailing newline for product keys.
 
 ---
 

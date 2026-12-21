@@ -1,10 +1,9 @@
-<!-- UniSpy Wiki sync sha256=95de5c416bb19be5b1b910c401e0d6cf4137fb4cda0922d020e4be3e60f80b3f -->
+<!-- UniSpy Wiki sync sha256=b834e5d5f8fc333bf33ce5f0d4412206537ddf7e24e783a3f66c07614c3429fb -->
 # GameSpy Direct2Game
 
 The Python listener accepts SOAP 1.1 requests on HTTP port 8083. Use
 the `gamespy-direct2game` Compose service to select it and
-`gamespy.json → servers.Direct2Game` to change its address. Apply the publisher
-migration once before serving requests. Keep the backend private. Use TLS
+`gamespy.json → servers.Direct2Game` to change its address. Keep the backend private. Use TLS
 for traffic carrying certificate proofs, activation data or download headers.
 
 | Path | Public operations | Operations requiring a certificate and proof |
@@ -28,7 +27,7 @@ The order lookup uses the game recorded on the order. No profile identifier
 from a standalone XML field selects the customer.
 
 The catalog starts empty. The backend reads the tables in
-[direct2game.sql](https://github.com/GameProgressive/UniSpyServer/blob/develop/common/migrations/publishers/direct2game.sql).
+[gamespy.sql](https://github.com/GameProgressive/UniSpyServer/blob/develop/common/database/gamespy.sql).
 The following example adds a free test item to an isolated database where
 GameSpy game 1 is enabled.
 
@@ -87,7 +86,7 @@ generate license keys, activation codes or external download credentials.
 ## Testing
 
 Run the synthetic signer, store and fulfillment tests against an isolated
-database prepared with the migrations.
+database initialized with `common/init.sql`.
 
 ```sh
 # CONFIG.unittest.test.postgres = 1

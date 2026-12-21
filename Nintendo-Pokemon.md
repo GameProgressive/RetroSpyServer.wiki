@@ -1,9 +1,8 @@
-<!-- UniSpy Wiki sync sha256=2099219f47f27233966daa68d3c80a3d4507b5f191963c4509defc905e7b45e8 -->
+<!-- UniSpy Wiki sync sha256=7c4c64036f6a7474601c5a3c028b3ffc72f34419bd3bdd2e40c91f7dbbf32367 -->
 # Pokémon services
 
 The Python DWC launcher registers separate HTTP services for Plaza, validation
-and Game Sync. Global Terminal uses two TCP listeners. Apply the DWC migration
-before starting them. Keep credentials and content outside the checkout.
+and Game Sync. Global Terminal uses two TCP listeners. Keep credentials and content outside the checkout.
 All examples below use operator-provided secrets and synthetic data.
 
 | Registry name | Default | Main route or framing |
@@ -112,7 +111,7 @@ and unknown request types are rejected.
 Configure `CONFIG.nintendo_wifi_connection.pokemon_game_sync.basic_auth_header` with the complete Basic
 header value expected by the client. Keep the endpoint behind TLS. A trusted
 service must supply a separate time-limited session for each authenticated
-owner. It calls `backends.protocols.nintendo_wifi_connection.pokemon_game_sync.issue_session(db, owner_id,
+owner. The existing Frontend prepares a fresh token with `session_token()` in the Game Sync wire adapter. The trusted service registers that value and calls `backends.protocols.nintendo_wifi_connection.pokemon_game_sync.issue_session(db, owner_id, token,
 ttl=300)` within a SQLAlchemy transaction and delivers the returned token
 privately after commit. The database stores the SHA-256 digest. There is no
 public issuance route or automatic NAS-to-Game-Sync session exchange.

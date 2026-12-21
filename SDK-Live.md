@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=8cc4c3952f80bcb1670c0f361430817512739b6ebef460ec315f4f30291375d8 -->
+<!-- UniSpy Wiki sync sha256=4e988849c9422f995edfb1080d5813c0aaa0477fbcb50988ea373e201a99cac8 -->
 # Full-stack SDK capture and offline replay
 
 Run from the UniSpyServer root with the Python project dependencies installed:
@@ -12,7 +12,7 @@ The original 11 live capture tests read 16 entries from sdk_packets.json. Text p
 
 ## Live environment
 
-Use the UniSpySDK commit pinned in [UniSpy CI](https://github.com/GameProgressive/UniSpyServer/blob/develop/.github/workflows/ci.yml). Follow [CI setup](https://github.com/GameProgressive/UniSpyServer/wiki/CI-CD) and [the fixture builder](https://github.com/GameProgressive/UniSpyServer/blob/develop/scripts/ci/prepare.py) for disposable PostgreSQL, schema migrations and test accounts. Never use a production database.
+Use the UniSpySDK commit pinned in [UniSpy CI](https://github.com/GameProgressive/UniSpyServer/blob/develop/.github/workflows/ci.yml). Follow [CI setup](https://github.com/GameProgressive/UniSpyServer/wiki/CI-CD) and [the fixture builder](https://github.com/GameProgressive/UniSpyServer/blob/develop/scripts/ci/prepare.py) for disposable PostgreSQL, schema initialization and test accounts. Never use a production database.
 
 The SDK build generates a temporary auth.pem and compiles the matching public modulus into the web probe. Keep the private key in the isolated test environment. Direct mode uses HTTP port 18080 and verifies HTTPS separately on 18443. See [the live test script](https://github.com/GameProgressive/UniSpyServer/blob/develop/scripts/ci/test.sh) for startup, registration checks, execution and cleanup.
 

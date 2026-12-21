@@ -1,9 +1,9 @@
-<!-- UniSpy Wiki sync sha256=84cdcf8a48b6fd165ab01400480cec3760ac6823c6463c63c107d0fa7093cbaa -->
+<!-- UniSpy Wiki sync sha256=f176e3a7d3654e7a96f8b3b3a4b279330e6b4aa92bdc49193f82336bbf0e5e76 -->
 ## 15. Authentication architecture
 
 ### Current game authentication
 
-Each platform retains its game login format. For GameSpy Web Auth the [frontend Web Auth code](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/frontends/gamespy/protocols/web_services/modules/auth/abstractions/contracts.py) reads the configured RSA key for password decryption and login certificate signing. The [backend login handlers](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/web_services/handlers.py) check credentials and issue sessions. Services that accept SDK certificate proofs use the [backend verifier](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/certificate.py). These responsibilities are unchanged by listener TLS simplification.
+Each platform retains its game login format. For GameSpy Web Auth the [frontend Web Auth code](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/frontends/gamespy/protocols/web_services/modules/auth/abstractions/contracts.py) reads the configured RSA key for password decryption and login certificate signing. The [backend login handlers](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/web_services/handlers.py) check credentials and issue sessions. Services that accept SDK certificate proofs use the [frontend verifier](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/frontends/verification/certificate.py) and forward the verified identity for [backend authorization](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/certificate.py). These responsibilities are unchanged by listener TLS simplification.
 
 ```mermaid
 sequenceDiagram

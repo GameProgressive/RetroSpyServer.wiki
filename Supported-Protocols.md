@@ -1,15 +1,11 @@
-<!-- UniSpy Wiki sync sha256=06909840270a0855bd30827d174db2030839dbec5301ceb0f22fe82cd17be2bc -->
+<!-- UniSpy Wiki sync sha256=62a684e04aef6ca1adc2d3a2aa2d5609edcc0bdef6934db09f62d6c2b78f64c2 -->
 # EA, Sony and publisher services
 
 All listeners run in Python. The [architecture](https://github.com/GameProgressive/UniSpyServer/wiki/Architecture) uses the existing service registry, shared Pydantic contracts, frontend socket ownership and backend transactions. This guide describes the implemented paths and their limits. Each title guide lists its data requirements.
 
 ## Database and launch
 
-Use one PostgreSQL database. Follow the [database upgrade guide](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations).
-The backend and Compose use the same migration sequence. Back up existing
-databases and stop old workers before starting an upgrade.
-
-The migrations create the ea, sce, activision, bioware, team17 and public_api schemas and add publisher tables to gamespy. Grant schema, table and sequence privileges to the runtime role if needed. Existing GameSpy and DWC listeners remain selectable independently. See [Compose deployment](https://github.com/GameProgressive/UniSpyServer/wiki/Protocol-Deployment) for container ports and private mounts.
+Use one PostgreSQL database. The [initialization script](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup) creates all service schemas in dependency order. Grant schema, table and sequence privileges to the runtime role if needed. Existing GameSpy and DWC listeners remain selectable independently. See [Compose deployment](https://github.com/GameProgressive/UniSpyServer/wiki/Protocol-Deployment) for container ports and private mounts.
 
 Install the updated Python dependencies. Edit the JSON files in common/config/. Restrict the REST API to trusted frontends. The wire envelopes can carry credentials and must travel over loopback or a protected network. Do not log request bodies.
 
@@ -51,7 +47,7 @@ Run each launcher in a separate process. See [listener configuration](https://gi
 
 ## Verification
 
-The [CI guide](https://github.com/GameProgressive/UniSpyServer/wiki/CI-CD) describes the isolated PostgreSQL runs. Hardware compatibility, retail keys and production throughput require independent testing. No console credentials or game archives are included in these migrations.
+The [CI guide](https://github.com/GameProgressive/UniSpyServer/wiki/CI-CD) describes the isolated PostgreSQL runs. Hardware compatibility, retail keys and production throughput require independent testing. No console credentials or game archives are included in the service SQL files.
 
 ## Private protocol REST migration
 

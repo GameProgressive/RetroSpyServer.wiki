@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=2d9411276e71964fc6a73ed600c534e593ffd8a3d608d5cf873458be4a298ef8 -->
+<!-- UniSpy Wiki sync sha256=b09cc36e5ada0a3ea7bd10a3eded22a01daca750a5aa2be04eecb2c6cc5def68 -->
 # Crysis 2 PC and Blaze Redirector
 
-Apply `common/migrations/ea.sql` as part of the normal database upgrade. The HTTP and TCP listeners use the shared protocol gateway.
+The HTTP and TCP listeners use the shared protocol gateway.
 
 ## Crysis 2 PC
 

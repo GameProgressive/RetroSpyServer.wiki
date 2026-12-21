@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=46e8c04641dcb4883772be54c0634e04ec1b17ce9770bc85eab3a9172051c9d6 -->
+<!-- UniSpy Wiki sync sha256=f563bcbea3c73009575160f53cb964f10af5345260c42d28868b54ac78e5c2ee -->
 **[UniSpyServer](https://github.com/GameProgressive/UniSpyServer/wiki)**
 
 **Start here**
@@ -15,7 +15,7 @@
 - [Docker Deployment](https://github.com/GameProgressive/UniSpyServer/wiki/Docker-Deployment)
 - [Offline Deployment](https://github.com/GameProgressive/UniSpyServer/wiki/Offline-Deployment)
 - [Protocol Deployment](https://github.com/GameProgressive/UniSpyServer/wiki/Protocol-Deployment)
-- [Database Migrations](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations)
+- [Database Setup](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup)
 
 **Architecture**
 
@@ -84,7 +84,3 @@
 - [Contributing](https://github.com/GameProgressive/UniSpyServer/wiki/Contributing)
 - [SDK Replay](https://github.com/GameProgressive/UniSpyServer/wiki/SDK-Replay)
 - [SDK Live](https://github.com/GameProgressive/UniSpyServer/wiki/SDK-Live)
-
-**Archive**
-
-- [Legacy Database Migration](https://github.com/GameProgressive/UniSpyServer/wiki/Legacy-Database-Migration)

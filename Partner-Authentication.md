@@ -1,16 +1,14 @@
-<!-- UniSpy Wiki sync sha256=c715187c71ce22ef51f08d630b3e4fd7d1359c2560af2e446b932afcfd6b1a21 -->
+<!-- UniSpy Wiki sync sha256=d652a62a3f2d78a8a3370a7abeacafaadfffc35335a3055b070fe5e356753d22 -->
 # Partner authentication
 
 UniSpy accepts preauthenticated identities from a trusted issuer, for example
 [Nintendo NAS](https://github.com/GameProgressive/UniSpyServer/wiki/Nintendo-DWC) or [EA FESL](https://github.com/GameProgressive/UniSpyServer/wiki/EA-FESL-and-Theater). One PostgreSQL database is enough.
 A separate provider can also answer Ed25519-signed HTTP requests. No issuer,
-private key, listener or external account is enabled by this migration.
+private key, listener or external account is enabled by default.
 
-## Upgrade
+## Database setup
 
-The [database migrator](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations) installs or recognizes
-the partner registry. Back up the database and stop old writers before
-upgrading. Provision trusted issuers separately.
+The [common schema](https://github.com/GameProgressive/UniSpyServer/blob/develop/common/database/common.sql) defines the partner registry. Provision trusted issuers separately.
 
 ## Local issuer
 

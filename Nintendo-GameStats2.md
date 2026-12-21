@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=73cde59acd629ea419eef970786efbcd0f37d2bafc132f7eb94b0d21ba0c3f64 -->
+<!-- UniSpy Wiki sync sha256=c0f3a4da7fc3c051caf5a45c9592bd89cc77ef0e24e68125770c29c093328f5b -->
 # Nintendo DWC GameStats2
 
 GameStats2 registers under protocol `dwc` and listens on port 18087 by
@@ -8,7 +8,7 @@ port.
 
 ## Provision titles
 
-The DWC migration creates four empty GameStats2 tables. A title requires a
+The DWC schema defines four empty GameStats2 tables. A title requires a
 52-byte key consisting of a 20-byte ASCII salt followed by four eight-digit
 hexadecimal constants. The third constant, the cipher modulus, must be nonzero.
 Keep keys outside source control. Restrict database access to this catalog.
@@ -30,10 +30,15 @@ awk '/^COPY dwc_gamestats2_titles /{records=1;next} /^\\\.$/{exit} records' "$SE
     psql -X -v ON_ERROR_STOP=1 -c "\copy dwc.gamestats2_titles(gamename,ranking_key,enabled) FROM STDIN WITH (FORMAT csv, DELIMITER E'\t')"
 ```
 
-The backend reads enabled titles on demand. Title lookup is case-insensitive.
-`CONFIG.nintendo_wifi_connection.game_stats_2.titles` optionally provides comma-separated
-`gamename:key` entries and overrides database rows, including disabled
-ones. Remove matching overrides when disabling a title. Unknown titles return 404.
+The backend checks the enabled title name in the database. It does not
+send ranking keys to listeners. A database-only installation must also
+provision the matching keys on the frontend before upgrading. Set
+`CONFIG.nintendo_wifi_connection.game_stats_2.titles` on the frontend to
+comma-separated `gamename:key` entries. Public title constants may also be
+bundled in the frontend ranking codec. The configured list overrides those
+constants. A backend override enables a title even when the database row
+is disabled. Remove the override on the backend to enforce the database flag.
+Title lookup is case insensitive. Unknown titles return 404.
 
 ## Ranking protocol
 

@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=c666933a0b987030a9ed1329c7243ead52125511eefd6e51f69ad7f221397970 -->
+<!-- UniSpy Wiki sync sha256=aac9913dfac4d0a80224db3706c1edaf1c0345173571bb4f3c51c67f43835330 -->
 # GameSpy Patch Tracking and Arcade
 
-Apply `common/migrations/publishers.sql` after the shared protocol schemas. Start the frontend gateway with the same backend configuration as the other protocols.
+Start the frontend gateway with the same backend configuration as the other protocols.
 
 ```sh
 docker compose -f docker/compose/compose.yml up -d gamespy-pt gamespy-arcade
@@ -27,7 +27,7 @@ Version checks support optional `distid`, `userid`, `uniqueid` and `gamename`. A
 Populate the following `gamespy` tables from trusted sources. Publish related rows in one transaction. There is no public content administration endpoint.
 
 - `arcade_services` holds discovery selectors and modification times. The `detection` and `definition` columns are ordered JSON arrays of objects with string `key` and `value` fields. A null `product_ids` permits all products. An empty array hides a service from discovery. Explicit `full` and `files` requests still select enabled services by name.
-- `arcade_service_files` contains binary data and display order. PostgreSQL derives MD5 for the legacy file manifest. `/software/services/index.aspx` supports `modified`, `detect`, `full` and `files`. Define `rsrcvers` in the service definition for `resource.ver` and `<service>/rsrc2.dir`. A file can be requested with or without its `file_set_version` prefix.
+- `arcade_service_files` contains binary data and display order. Supply the exact file MD5 from `python -m frontends.verification.prepare md5` in the `md5` column when publishing or replacing a file. `/software/services/index.aspx` supports `modified`, `detect`, `full` and `files`. Define `rsrcvers` in the service definition for `resource.ver` and `<service>/rsrc2.dir`. A file can be requested with or without its `file_set_version` prefix.
 - `arcade_documents` stores bytes, MIME type and cache policy by lowercase host, path and raw query without `?`. The latest exact capture wins. Case and trailing slash aliases for extensionless paths require unambiguous bytes. Only publish trusted web content.
 - `arcade_file_publications` selects which PT files can redirect through `/download.aspx`. The first ordered mirror supplies the URL. Both services share `/dlfileraw.asp` and its file records. PT additionally enforces the oldest client line and mirror limits.
 - `pt_subscriptions` gives both services a consistent view of active tiers and feature IDs. `gameservers=1` selects the server feature subset. Tier 0 is basic. Expired rows grant nothing.

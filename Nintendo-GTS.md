@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=ecb599681f150b3346de2167cf450853eea906a7dffc61cb8b615a1755c4a3df -->
+<!-- UniSpy Wiki sync sha256=20c878947025e6595c3c08164a9148d2f4552a8c8681e71ee6e1bc6f81f6922b -->
 # Pokémon GTS
 
 The DWC backend implements the Generation IV and V Global Trade Station
@@ -8,7 +8,7 @@ same PostgreSQL data, so an exchange can survive a frontend restart.
 
 ## Setup
 
-Apply the DWC migration as part of the server upgrade. Select PokemonGTS, GameStats2,
+Select PokemonGTS, GameStats2,
 or both in the Nintendo Compose file. The dedicated listener
 defaults to port 8087 and accepts nintendo_wifi_connection.json → servers.PokemonGTS.
 

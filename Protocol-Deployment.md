@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=d56058280b87c734ab0eb469707149fb4e64610cb3fd40f5eb82704cecee4ec8 -->
+<!-- UniSpy Wiki sync sha256=1567aa33503a7efd8275ccebbcb5904d8369b09180715bd8a68bdebe71f33e23 -->
 # Optional protocol containers
 
-Follow the [Docker guide](https://github.com/GameProgressive/UniSpyServer/wiki/Docker-Deployment) from the repository root. The [migration service](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations) upgrades new and existing databases.
+Follow the [Docker guide](https://github.com/GameProgressive/UniSpyServer/wiki/Docker-Deployment) from the repository root. PostgreSQL loads all [service schemas](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup) when initializing an empty volume.
 Back up existing volumes and stop previous workers before starting the new stack.
 
 ```sh
@@ -65,10 +65,7 @@ For optional BFMC clan notifications, set `CONFIG.gamespy.bfmc.notifications=1` 
 ## Upgrading listener keys and stored content
 
 Update the backend and listeners together. The JSON command contracts changed.
-For existing publisher databases apply
-[`th_asset_encoding.sql`](https://github.com/GameProgressive/UniSpyServer/blob/develop/common/migrations/th_asset_encoding.sql)
-before deploying. Fresh installations already include the column. Existing
-packed resources keep their original bytes. Newly published binary MOTDs
+The Activision schema includes the asset encoding flag. Newly published binary MOTDs
 are marked for encryption at delivery.
 
 | Frontend | Private settings | Container directory |
@@ -85,7 +82,7 @@ when moving files. Keep the DNAS registry master seed on the backend.
 
 The backend receives `UNISPY_PROTOCOLS_BACKEND_DIR` (default `/etc/unispy/protocols/backend`) as a read-only mount at `/run/unispy/backend`. Backend file settings such as `common/credentials/sce/mas.users_file` must reference paths inside the container. Keep backend secrets and login signing keys outside the repository.
 
-For signed GameSpy requests, place the login signing key in the separate `UNISPY_PROTOCOLS_WEB_DIR` directory (default `/etc/unispy/protocols/web`). Set `CONFIG.gamespy.auth.key` to its path under `/run/unispy/web` and `CONFIG.gamespy.auth.public_key` to its matching public PEM under `/run/unispy/backend`. Start the web service as well when clients need to obtain login certificates.
+For signed GameSpy requests, place the login signing key in the separate `UNISPY_PROTOCOLS_WEB_DIR` directory (default `/etc/unispy/protocols/web`). Set `CONFIG.gamespy.auth.key` to its path under `/run/unispy/web` and `CONFIG.gamespy.auth.public_key` to its matching public PEM on each player frontend accepting certificates. Start the web service as well when clients need to obtain login certificates.
 
 FESL, Blaze and NP use the [shared frontend identity](https://github.com/GameProgressive/UniSpyServer/wiki/Configuration#shared-frontend-tls-identity). FESL defaults to TLS in Compose. Other listener-specific requirements include the Blaze target, Medius key material, DNAS registration and operator-supplied game data.
 

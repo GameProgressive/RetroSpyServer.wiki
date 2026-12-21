@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=2f6e5c619df2f78ccc9151bd1a9f19aef66a637d21134fb4823a6e94ed896f8c -->
+<!-- UniSpy Wiki sync sha256=76f848d49cc220a18256a2a2ddb34f5780f500a21cc14ffbaab4fa2c3fe09983 -->
 # UniSpy containers
 
 For a fresh source checkout run `python3 docker/configure.py` once from the repository root. It generates private `common/config/backend.json`, `common/credentials/` and `docker/compose/.env` files. For existing volumes, migrate credentials from the previous deployment instead. The template is `common/backend.example.json`.
@@ -6,7 +6,7 @@ For a fresh source checkout run `python3 docker/configure.py` once from the repo
 
 Run these commands from `docker/compose` with Docker Compose v2. Add optional overrides from `../.env.example` to the generated `.env` without replacing the credentials. The default stack includes
 PostgreSQL and the Python backend. Frontends share the image built
-by the migrate service. Rebuild after changing Python code or dependencies.
+by the backend service. Rebuild after changing Python code or dependencies.
 
 ```sh
 docker compose up -d --build --wait
@@ -46,7 +46,7 @@ PostgreSQL. Readiness uses POST /health/ready and checks PostgreSQL.
 | relay | QUIC server frontend, GameSpy QR and NATNEG |
 | relay-player | Local player adapter on a separate Linux host |
 
-Configure [protocol credentials](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations),
+Configure [protocol credentials](https://github.com/GameProgressive/UniSpyServer/wiki/Configuration),
 [DWC](https://github.com/GameProgressive/UniSpyServer/wiki/Nintendo-DWC) and [listener TLS](https://github.com/GameProgressive/UniSpyServer/wiki/Listener-TLS) before
 enabling their profiles. The wildcard profile requires all credentials.
 For [QUIC](https://github.com/GameProgressive/UniSpyServer/wiki/QUIC-Relay), move server.json and the server keys
@@ -56,20 +56,18 @@ opens this port. Set CONFIG.gamespy.natneg.mode=direct to disable relay selectio
 
 Run the player adapter on the game machine. Place player.json and its keys
 in UNISPY_PLAYER_DIR with container paths under /run/player. Use Linux host
-networking and IPv4 loopback. Build the image with `docker compose build migrate`
+networking and IPv4 loopback. Build the image with `docker compose build backends`
 and start only `docker compose up -d relay-player`. For a same-host test use
 unused player ports (e.g. 37900 and 37901) to avoid collisions with GameSpy.
 On platforms without host networking, use the Python launcher.
 
-## Data and upgrades
+## Database initialization
 
-The migrate service upgrades PostgreSQL before the backend starts.
-Back up existing volumes and follow the [migration instructions](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations)
-before switching. Inspect the old containers' mounts and set
-UNISPY_POSTGRES_VOLUME to the existing volume
-name before starting. Stop the old deployment and remove stopped
-containers with conflicting names while retaining their data volumes.
-Keep the database major version compatible. Avoid down -v for persistent data.
+PostgreSQL runs [common/init.sql](https://github.com/GameProgressive/UniSpyServer/blob/develop/common/init.sql) only when creating a
+fresh data directory. See [database setup](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup) for manual
+installation and catalog loading. Existing volumes are left unchanged.
+Keep a backup before switching volumes. Use a new UNISPY_POSTGRES_VOLUME
+name to create a separate database without removing existing data.
 
 The checked-in configuration is for local development. For deployment,
 edit private copies of the files under common/config/ and match the database passwords in .env. Keep the default
@@ -91,15 +89,6 @@ A conflicting pair reserves one extra port before CONNECT. If the pool is
 full negotiation fails without replacing an active pair. Both peers must
 send a matching CONNECT_PING before gameplay. Idle bindings expire after
 30 seconds. The QUIC adapter maintains its own per-session loopback ports.
-
-### Upgrade to PostgreSQL notifications
-
-Stop all backend workers before switching. From the source root, run
-`python docker/configure.py --upgrade` to remove obsolete cache settings
-while preserving existing database credentials. The migration service installs
-the temporary tables and moves the chat tables automatically. Short-lived
-login tickets from the old cache expire at cutover. Allow the partner replay
-window to drain before reopening traffic.
 
 ## Optional standalone DNS
 

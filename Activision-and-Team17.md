@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=d22ee9fc6b53627dee2c673c3b06493bb4ad70c7b57b016b0c318f18a0e6ca73 -->
+<!-- UniSpy Wiki sync sha256=6438a13026db8f708129b113cf58e997b7532383f10634fcc6f85d5255a382b3 -->
 # Tony Hawk and Team17 HTTP content
 
-Apply `common/migrations/publishers.sql` after the shared protocol schema upgrade. Restrict the backend to trusted frontends. The base installation supplies short, synthetic welcome messages and empty Underground vaults. Publish only content you can distribute.
+Restrict the backend to trusted frontends. The base installation supplies empty Underground vaults. Load the [test data](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup#test-data) for sample welcome messages in a disposable database. Publish only content you can distribute.
 
 ```sh
 docker compose -f docker/compose/compose.yml up -d activision team17
@@ -44,7 +44,8 @@ RETURNING root, filename;
 Run the following command in the backend environment. It validates a JSON catalogue and atomically replaces the assets, vault configuration and policy limits. Player uploads and reviewer addresses survive the replacement.
 
 ```sh
-PYTHONPATH=src python -m backends.protocols.activision.tony_hawk.catalog /path/to/catalog.json
+PYTHONPATH=src python -m frontends.publication tony_hawk /path/to/catalog.json /path/to/tony_hawk.prepared.json
+PYTHONPATH=src python -m backends.protocols.activision.tony_hawk.catalog /path/to/tony_hawk.prepared.json
 ```
 
 A minimal catalogue may contain the following entries.
@@ -67,13 +68,14 @@ Assets take `host`, `path` and a relative `file` below the catalogue directory. 
 
 ## Team17
 
-Team17 matches normalized host and exact, case-sensitive path. Both the title and resource must be enabled. Queries are ignored. The default welcome paths on `www.team17.com` are `/gamespy/web/motd/1073/english` and `/gamespy/wormsforts/motd/70/english`.
+Team17 matches normalized host and exact, case-sensitive path. Both the title and resource must be enabled. Queries are ignored. The sample welcome paths on `www.team17.com` are `/gamespy/web/motd/1073/english` and `/gamespy/wormsforts/motd/70/english`.
 
 The first command inserts only missing entries. Use the second command to update supplied keys and preserve other entries. The catalogue limit is 16 MiB. Duplicate normalized keys are rejected on explicit replacement. A failed import rolls back the entire batch.
 
 ```sh
-PYTHONPATH=src python -m backends.protocols.team17.content /path/to/catalog.json
-PYTHONPATH=src python -m backends.protocols.team17.content --replace /path/to/catalog.json
+PYTHONPATH=src python -m frontends.publication team17 /path/to/catalog.json /path/to/team17.prepared.json
+PYTHONPATH=src python -m backends.protocols.team17.content /path/to/team17.prepared.json
+PYTHONPATH=src python -m backends.protocols.team17.content --replace /path/to/team17.prepared.json
 ```
 
 Provide either `body` for UTF-8 text or `body_base64` for exact bytes, including legacy encoded text. Content type defaults to `text/plain; charset=windows-1252`, cache policy to `no-cache` and enabled to true.

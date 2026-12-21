@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=a4ab4bf07f723a986c9352d191499cff2703fc6bfcb818a3dd7b9e0aea639008 -->
+<!-- UniSpy Wiki sync sha256=c66d4d1bae3934466e499cbbc2a1ee2f7dd5a1cc2d711fa5bf4fafaae75e9c10 -->
 # Neverwinter Nights master server
 
-NWMaster supports the BioWare UDP protocol used by Neverwinter Nights 1 and 2. Apply the publisher schema migration once. The shared gateway routes `NWMaster` to the Python backend and PostgreSQL schema `bioware`. Restrict the backend to trusted frontends.
+NWMaster supports the BioWare UDP protocol used by Neverwinter Nights 1 and 2. The shared gateway routes `NWMaster` to the Python backend and PostgreSQL schema `bioware`. Restrict the backend to trusted frontends.
 
 ## Listener
 
@@ -24,7 +24,7 @@ Use lowercase fields under `CONFIG.bioware.nwmaster` or `CONFIG.backend.nwmaster
 | Suffix | Default or behavior |
 | --- | --- |
 | GAME_VERSION, MOTD | Version 1.69, no welcome message |
-| ACCOUNTS | Optional comma-separated `name:md5_hex` entries. The backend seeds a missing entry on first lookup and preserves existing records |
+| ACCOUNTS | Optional comma-separated entries prepared by [the NWMaster converter](https://github.com/GameProgressive/UniSpyServer/wiki/Configuration#offline-conversion-on-the-player-device). The backend seeds a missing entry on first lookup and preserves existing records |
 | CREATION_KEY_FILE | Optional path to a private 512-bit RSA key with exponent 65537. A single publisher frontend generates a temporary key by default. Multiple workers must share this key file or keep both creation steps on one worker |
 | SERVER_TTL_SECS, UNREGISTERED_PRESENCE_TTL_SECS, AVAILABILITY_TTL_SECS | Each defaults to 300 seconds |
 | MAX_SERVERS, MAX_PRESENCE, MAX_AVAILABILITIES | 16384, 65536 and 65536 respectively |

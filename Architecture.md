@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=a8bd3de0bda23bf5f2ce9dc5faff4146c2f5b0f05c76b7c6e6009c995765e697 -->
+<!-- UniSpy Wiki sync sha256=b6240da37a4cb487a36c71f1a828a3ed15668bd36f714d63ef5d80013c8c3f9b -->
 # UniSpyServer architecture
 
 A game speaks its original protocol to a frontend. The frontend translates packets into typed commands, the backend applies business rules, and PostgreSQL stores shared state. A game can keep its original wire format even when several platforms share the same backend service.
@@ -331,7 +331,7 @@ flowchart TD
 | `gamespy` | Accounts, profiles, game state and GameSpy-specific sessions |
 | Platform schemas | Platform-specific persistence with shared services where required |
 
-[Engine setup](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/library/database/engine.py) owns connection pooling. [Database models](https://github.com/GameProgressive/UniSpyServer/tree/develop/src/backends/library/database) map tables. [Startup migration](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/library/database/migrate.py) runs on the backend. See [database migrations](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations) before changing an existing installation.
+[Engine setup](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/library/database/engine.py) owns connection pooling. [Database models](https://github.com/GameProgressive/UniSpyServer/tree/develop/src/backends/library/database) map tables. PostgreSQL initializes the [service schemas](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup) on a fresh volume. The backend opens connections without changing the schema.
 
 ## 12. Events and notifications
 
@@ -449,7 +449,7 @@ The [embedded identity](https://github.com/GameProgressive/UniSpyServer/blob/dev
 
 ### Current game authentication
 
-Each platform retains its game login format. For GameSpy Web Auth the [frontend Web Auth code](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/frontends/gamespy/protocols/web_services/modules/auth/abstractions/contracts.py) reads the configured RSA key for password decryption and login certificate signing. The [backend login handlers](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/web_services/handlers.py) check credentials and issue sessions. Services that accept SDK certificate proofs use the [backend verifier](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/certificate.py). These responsibilities are unchanged by listener TLS simplification.
+Each platform retains its game login format. For GameSpy Web Auth the [frontend Web Auth code](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/frontends/gamespy/protocols/web_services/modules/auth/abstractions/contracts.py) reads the configured RSA key for password decryption and login certificate signing. The [backend login handlers](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/web_services/handlers.py) check credentials and issue sessions. Services that accept SDK certificate proofs use the [frontend verifier](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/frontends/verification/certificate.py) and forward the verified identity for [backend authorization](https://github.com/GameProgressive/UniSpyServer/blob/develop/src/backends/protocols/gamespy/certificate.py). These responsibilities are unchanged by listener TLS simplification.
 
 ```mermaid
 sequenceDiagram

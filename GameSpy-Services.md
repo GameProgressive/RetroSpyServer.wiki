@@ -1,15 +1,13 @@
-<!-- UniSpy Wiki sync sha256=fc9277aa3ce42f9886dde0a3792f8d09452637f21fc65d0b2c52d198f3980dae -->
+<!-- UniSpy Wiki sync sha256=93e1f951a43b9bbf67c22fb8e18bbe22ff2bf28434e47cda1a71f662aadd8a5b -->
 # GameSpy service setup
 
 Python 3.12 frontends handle GameSpy packets and SOAP. They send typed requests
 to the FastAPI backend. The backend owns PostgreSQL transactions, game rules
 and LISTEN/NOTIFY notifications. Keep the backend on the trusted service network.
 
-## Database upgrade
+## Database setup
 
-Follow the [database upgrade guide](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations). The migrator
-recognizes the original GameSpy schema, the split schema and the partner
-registry. Existing accounts and registrations are retained.
+Follow the [database setup guide](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup). GameSpy initialization includes the game catalog.
 
 ## GameSpy clients
 
@@ -17,8 +15,8 @@ registry. Existing accounts and registrations are retained.
   including notifications to other frontends. Chat processes must share PostgreSQL.
 - CDKey listens on UDP 29910.
   Provision issued keys privately in `gamespy.gcd_keys` with the SDK product ID
-  and the original CD key. The challenge calculation requires the original
-  value. Restrict access to that table and backups. Product ID -1 explicitly
+  and the frontend-prepared key hash. Keep the original CD key on the player
+  device for challenge verification. Protect historical keys and backups. Product ID -1 explicitly
   shares a key across products. Unregistered or disabled keys are rejected.
   Active leases, duplicate challenges and disconnects use `gcd_key_sessions`.
 
@@ -144,7 +142,7 @@ game ID in `gamespy.atlas_stat_queries`. Unregistered UUIDs are rejected.
 CompetitionService also accepts a login certificate and proof on CreateSession
 and SetReportIntention. SubmitReport uses an unchunked application/dime message
 with the SOAP envelope (cid:id0) followed by the binary SDK report (report).
-The backend verifies the certificate with the configured Auth public key.
+The player frontend verifies the certificate with the configured Auth public key. The backend checks the profile, account and title binding.
 StatisticsService accepts authcertificate and authproof in the request.
 Do not send credentials over an untrusted connection.
 
@@ -203,14 +201,14 @@ Custom floating-point fields and external Arena ladder updates are unsupported.
 The game must be enabled in the game catalog and know its title secret.
 GameStats verifies each participant before scoring final reports. The SDK
 computes its proof from a player secret and the match challenge. By default
-the server uses the stored account value. A GP password digest cannot verify
-a proof built from the original cleartext password.
+the frontend uses the local `gamestats` entry to check the proof and unlock
+the player's account grant. A GP password digest cannot verify a proof built
+from the original cleartext password.
 
-For independent GameStats credentials, set `common/credentials/gamespy/gamestats.keys_file` on
-all backend workers and the management process. Use a private JSON object
-mapping decimal profile IDs to dedicated secret strings. Give clients the
-matching GameStats secret. Do not store GP passwords in this file. When set,
-profiles without a key fail verification. Restart workers after rotation.
+For independent GameStats credentials, use [offline conversion](https://github.com/GameProgressive/UniSpyServer/wiki/Configuration#offline-conversion-on-the-player-device)
+and point `common/credentials/gamespy/gamestats.keys_file` at the prepared
+file on all workers. Only the frontend needs the original player secret.
+When configured, profiles without an entry fail verification.
 Historical verification results are retained across rebuilds.
 
 Built-in Python rules are bound to st_highscore, st_rank, thugpc and thug2pc.

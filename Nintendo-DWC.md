@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=715790af46441480e115394e13747d9c5adf2ed2f1e53f085c47e93f9ebd879b -->
+<!-- UniSpy Wiki sync sha256=cf1f59f985a70443599ec4a7322dc18897ebb8d5bab63528324b38844bfa97ca -->
 # Nintendo DWC
 
 DWC adds 11 services to the Python frontend and backend. Global Terminal has
@@ -7,15 +7,15 @@ GameSpy and Nintendo run independently.
 
 ## Database
 
-DWC uses the same PostgreSQL database and [upgrade sequence](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations)
-as GameSpy. Existing installations keep their data. DWC creates no default
+DWC uses the same PostgreSQL database and [database bootstrap](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup)
+as GameSpy. DWC creates no default
 issuer, catalog of title keys, live events or downloadable game files.
 
 ## Start the processes
 
 Keep port 8080 on a private network accessible only to trusted frontends. Each publication API has its own credential.
 
-Use Python 3.12 and configure common/config/nintendo_wifi_connection.json. Apply the migration and set
+Use Python 3.12 and configure common/config/nintendo_wifi_connection.json. Initialize the database and set
 the required backend credentials for each service before restarting the
 backend. The following example uses one local frontend and one backend.
 Run each command in its own shell with the shared settings.
@@ -80,7 +80,7 @@ routing, certificate chain and downloadable assets on the intended console.
 
 ## Compose
 
-The migration service includes DWC on both new and existing volumes.
+The initial database includes the DWC schema.
 
 ```sh
 docker compose -f docker/compose/env.yml up -d

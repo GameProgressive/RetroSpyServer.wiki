@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=f36b960c8e4292347135319e2713e9728b66764536407258b83ee35000f71213 -->
+<!-- UniSpy Wiki sync sha256=d4ab8e73134fe4b691a876821a7649f5cd0d7564d5607b6bb49ac5991ebfbd5c -->
 # C&C Online, Mangler and MatchBot
 
-Apply the EA schema migration once. Start `electronic-arts-command-and-conquer` and `electronic-arts-command-and-conquer-mangler` in electronic_arts.yml.
+Start `electronic-arts-command-and-conquer` and `electronic-arts-command-and-conquer-mangler` in electronic_arts.yml.
 
 | Listener | Frontend setting | Purpose |
 | --- | --- | --- |

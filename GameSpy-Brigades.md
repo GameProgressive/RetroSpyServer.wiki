@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=2f7d640d9b83cc520b08979b14067dea4fa2c1fa61c14ce5246e7661507c7d41 -->
+<!-- UniSpy Wiki sync sha256=62b7a153e4dc7ffb82724ee49378f59ee5f934a516b7dde0017386768a85e058 -->
 # GameSpy Brigades
 
-Install `common/migrations/publishers.sql` after the GameSpy schema. The HTTP listener uses `gamespy.json → servers.Brigades`. A GET on `/BrigadesService.svc` returns `GameSpy Brigades endpoint`. POST SOAP requests to that path using namespace `http://gamespy.net/brigades/2008/08`.
+The HTTP listener uses `gamespy.json → servers.Brigades`. A GET on `/BrigadesService.svc` returns `GameSpy Brigades endpoint`. POST SOAP requests to that path using namespace `http://gamespy.net/brigades/2008/08`.
 
 ## Identity
 

@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=7996e7d4066417b92b6c9a75c0692584bde209bc7891f409f56c30e2f7fc03fd -->
+<!-- UniSpy Wiki sync sha256=1f136d0542496b889007804409028e685d15651d6b6bc2e16dd8b3c96d291c65 -->
 # Nintendo DWC NAS
 
 NAS registers as `NAS` under protocol `dwc`. It accepts account and
@@ -7,15 +7,14 @@ and connectivity probes on GET `/`. The listener limits bodies to 16 KiB.
 
 ## Deployment
 
-Apply [the DWC migration](https://github.com/GameProgressive/UniSpyServer/blob/develop/common/migrations/dwc.sql) after the
-[partner registry](https://github.com/GameProgressive/UniSpyServer/wiki/Partner-Authentication). Keep the backend
+The [database setup](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup) includes DWC and the [partner registry](https://github.com/GameProgressive/UniSpyServer/wiki/Partner-Authentication). Keep the backend
 listener private. On the frontend, select NAS and DLS1 in Compose
 to run just those two Nintendo listeners. The default NAS port is 8090.
 Override the address and port with `nintendo_wifi_connection.json → servers.NAS`. The frontend limits
 requests per IP to 120 per second by default. Set
 `CONFIG.nintendo_wifi_connection.nintendo_authentication_server.max_requests_per_sec_per_ip` to a positive integer to change it.
 
-NAS login needs an explicitly trusted partner issuer. The migration leaves
+NAS login needs an explicitly trusted partner issuer. The initial schema leaves
 this policy empty. For a disposable installation using the GameSpy SDK
 test title, register a local issuer with the following SQL.
 
@@ -37,10 +36,9 @@ backend only. Configure a single unambiguous route for these legacy tokens.
 ## Authentication
 
 **The backend requires a password by default.** With `CONFIG.nintendo_wifi_connection.nintendo_authentication_server.require_password=1`,
-`acctcreate` requires a nonempty `passwd`. Each account stores a fresh
-16-byte salt and a PBKDF2-HMAC-SHA256 digest with 600,000 iterations.
-Both `login` and `svcloc` check the password. Existing accounts with no
-password hash are denied. Enabling this setting does not invalidate
+`acctcreate` requires a nonempty `passwd`. The device creates a grant and a password-encrypted copy.
+The frontend unlocks the grant in both `login` and `svcloc`. The backend
+rejects requests without the bound grant for protected accounts. Enabling this setting does not invalidate
 previously issued grants. Disabling it leaves protected accounts protected.
 
 Explicitly setting `CONFIG.nintendo_wifi_connection.nintendo_authentication_server.require_password=0` matches the reference Rust behavior for clients

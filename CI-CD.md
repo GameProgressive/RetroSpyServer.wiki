@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=95ecba1fb241266b3616a95ffad7c50aa5d35d71c6d2605bd78e24ad80eee1c7 -->
+<!-- UniSpy Wiki sync sha256=cf93f9d65793df813dc6bb3705157b3984b26c97ea2dc849888fef74d7531f32 -->
 # UniSpy CI
 
 The workflow runs on pull requests, selected branch pushes (including develop and ci/**), version tags and manual dispatch. Successful pushes and manual runs produce four downloadable artifacts for 14 days. Pull requests only produce the combined test report. The workflow does not push to a registry or deploy to a remote host.
@@ -11,7 +11,7 @@ Version tags such as `v1.2.3` supply the exact Docker tag. Other runs use the fr
 | --- | --- |
 | `unispy-backend-<version>` | Docker save archive of the Linux amd64 backend and Core |
 | `unispy-frontend-<version>` | Docker save archive of the Linux amd64 frontends and Core |
-| `unispy-deployment-<version>` | Versioned Compose files, PostgreSQL images, schema, migrations, config generator, checksums and instructions |
+| `unispy-deployment-<version>` | Versioned Compose files, PostgreSQL images, module SQL, config generator, checksums and instructions |
 | `unispy-reports-<version>` | Unit, direct, relay, auto, mixed and restart results in separate folders |
 
 Extract all three deployment ZIPs into one directory. Follow the included README to verify SHA256SUMS, load the images and initialize local credentials. Preserve existing credentials for upgrades. The deployment archive excludes COPY rows, including game keys and user records. Supply your own game data. Optional DNS service images and protocol-specific secrets must be provisioned separately.

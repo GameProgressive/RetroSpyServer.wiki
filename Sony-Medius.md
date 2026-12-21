@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=3b15e2fd6e3d33a6b72d46b330ca39e0116f676f1fa3dabd4ab4319ba47fc819 -->
+<!-- UniSpy Wiki sync sha256=3303bab7a43ac2167f1eabd534d6cc3c4096ca72aa6f30c80af3f61b48a0743b -->
 # Medius Lobby Server and DME
 
-Apply `common/migrations/sce.sql` once after the protocol schemas. The SCE gateway decrypts SCE-RT traffic, identifies commands and encrypts replies with the receiving socket’s negotiated keys. It validates all frames in a DME datagram before issuing REST requests. A multi-command datagram uses separate transactions in wire order. Run one listener process per service for TCP deliveries and co-locate the DME UDP endpoints with DME TCP. Both services use the MAS account, application, session key and access token held in PostgreSQL.
+The SCE gateway decrypts SCE-RT traffic, identifies commands and encrypts replies with the receiving socket’s negotiated keys. It validates all frames in a DME datagram before issuing REST requests. A multi-command datagram uses separate transactions in wire order. Run one listener process per service for TCP deliveries and co-locate the DME UDP endpoints with DME TCP. Both services use the MAS account, application, session key and access token held in PostgreSQL.
 
 | Service | Listener | Advertised endpoint |
 | --- | --- | --- |

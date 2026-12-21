@@ -1,4 +1,4 @@
-<!-- UniSpy Wiki sync sha256=b84dc48022e53a01247ff158c5e375e1cb3b8746d943fa2bdff2ec5698d02aab -->
+<!-- UniSpy Wiki sync sha256=dc10cdc82e46fcd9b770d831c121f0b855b9c77a6adb55fc8cb272a1667435a5 -->
 # UniSpy VERSION · Linux amd64
 
 Frontend TLS uses a shared compatibility certificate embedded in the image.
@@ -27,7 +27,7 @@ Configure the credentials and game data needed for your protocols first.
 The SQL bootstrap creates the schema without account rows or game keys.
 See docs/protocols-compose.md and docs/quic-relay.md for protocol settings.
 
-For upgrades preserve backend.json, common/credentials/, any legacy private files and .env. Stop all workers, run `python3 configure.py --upgrade` and start the matching images. The one-shot migrate service upgrades the database before the backend starts. See [database upgrades](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations). Restrict the backend REST API to trusted frontends.
+PostgreSQL loads the packaged service schemas on first startup with an empty data directory. Existing volumes are left unchanged. See [database setup](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup). Restrict the backend REST API to trusted frontends.
 
 ---
 

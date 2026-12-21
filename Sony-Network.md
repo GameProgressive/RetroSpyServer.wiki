@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=3613180cf10020f8954eeeb764f91967819886ee3e9935b6a084fe75aebee3c0 -->
+<!-- UniSpy Wiki sync sha256=5211e2533b986d62608eb7d5f1f8d012749962630dc174b3507f0424cca300ce -->
 # Sony network services
 
-Apply the SCE migration once. The tables in `common/migrations/sce/network.sql` belong to the backend.
+The tables in `common/database/sony_computer_entertainment.sql` belong to the backend.
 Restrict the backend to trusted frontends.
 Use the NP, SVO and DNAS containers to select these listeners. The NP and SVO names include their companion sockets.
 
@@ -51,7 +51,8 @@ To add or update catalog rows from a trusted directory, run this command with th
 configuration and database permissions.
 
 ```sh
-PYTHONPATH=src python -m backends.protocols.sony_computer_entertainment.dynamic_network_authentication_system.catalog /path/to/catalog
+PYTHONPATH=src python -m frontends.publication dnas /path/to/catalog /path/to/dnas.prepared.json
+PYTHONPATH=src python -m backends.protocols.sony_computer_entertainment.dynamic_network_authentication_system.catalog /path/to/dnas.prepared.json
 ```
 
 Supply `error-response.bin` at the root and optional files named
@@ -86,7 +87,7 @@ key. The legacy ciphers and RSA size are confined to this protocol.
 
 ## Tests
 
-Use an isolated PostgreSQL database prepared with the migrations.
+Use an isolated PostgreSQL database initialized with `common/init.sql`.
 
 ```sh
 # CONFIG.unittest.test.postgres = 1

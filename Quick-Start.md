@@ -1,7 +1,7 @@
-<!-- UniSpy Wiki sync sha256=62488ce0cfeb567cf1370ce9b005a187dd966cc1f8f42caf8948f79642a12b47 -->
+<!-- UniSpy Wiki sync sha256=bdb2b0ad8a3aca16fe8874228a553c1b29a08bf7f2da27888f3f6edc789c032b -->
 # Start a GameSpy test server
 
-Use a fresh checkout of `develop`, Python 3 and Docker Compose v2. Run the following commands from the repository root. For an existing deployment, follow the [upgrade guide](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Migrations) first.
+Use a fresh checkout of `develop`, Python 3 and Docker Compose v2. Run the following commands from the repository root. See [database setup](https://github.com/GameProgressive/UniSpyServer/wiki/Database-Setup) for existing volumes.
 
 ```sh
 python3 docker/configure.py

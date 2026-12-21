@@ -1,8 +1,8 @@
-<!-- UniSpy Wiki sync sha256=e93b14bd686408ff439928df6a584561740c51e890ff0852c3107c19d58afd20 -->
+<!-- UniSpy Wiki sync sha256=6efbf5067525119eba3d141bf1faf02e23fab5b2234cb3e65a9db4f850da201e -->
 # Nintendo DLS1 and WiiApp
 
 DLS1 and WAPP serve content from PostgreSQL. A new installation has an empty
-catalog. Publish your own files after applying the DWC migration. The frontends
+catalog. Publish your own files after database initialization. The frontends
 listen on separate
 ports. Use the NAS, DLS1 and WAPP containers to select these listeners.
 
